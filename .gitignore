@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.next/
+
+# Environment secrets
+.env
+.env.local
+.env.production
+
+# Logs
+*.log
+logs/
+
+# Test coverage
+coverage/
+
+# Uploaded resume files (stored in Docker volume at runtime)
+uploads/
+
+# OS / editor
+.DS_Store
+Thumbs.db

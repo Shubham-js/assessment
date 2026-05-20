@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir /s /b D:\\\\assessment)",
+      "Bash(curl -s http://localhost:3001/api/jobs)",
+      "Bash(python3 -c \"import sys,json; jobs=json.load\\(sys.stdin\\); print\\(f'{len\\(jobs\\)} jobs seeded:'\\); [print\\(f'  - {j[\\\\\"title\\\\\"]} \\({j[\\\\\"status\\\\\"]}\\)'\\) for j in jobs]\")",
+      "Bash(docker compose *)",
+      "Bash(docker exec *)",
+      "Bash(curl -s -X POST http://localhost:3001/api/auth/login -H \"Content-Type: application/json\" -d '{\"email\":\"candidate@example.com\",\"password\":\"Cand@123456\"}')",
+      "Bash(python3 -c \"import sys,json; t=json.load\\(sys.stdin\\)['access_token']; print\\('token ok'\\)\")",
+      "Bash(Start-Sleep -Seconds 30)",
+      "Bash(Get-Content \"C:\\\\Users\\\\admin\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\D--assessment\\\\58cb0262-c471-49df-a4b8-d9375ee229fa\\\\tasks\\\\b2p58s11y.output\" -Tail 40)",
+      "Bash(npx prisma *)"
+    ]
+  }
+}

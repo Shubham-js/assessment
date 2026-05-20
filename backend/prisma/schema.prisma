@@ -1,0 +1,151 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  HR
+  CANDIDATE
+}
+
+enum Department {
+  ENGINEERING
+  PRODUCT
+  DESIGN
+  SALES
+  MARKETING
+  HR
+  OTHER
+}
+
+enum JobStatus {
+  OPEN
+  CLOSED
+}
+
+enum ApplicationStatus {
+  APPLIED
+  INTERVIEWING
+  ACCEPTED
+  REJECTED
+}
+
+enum WorkplaceType {
+  REMOTE
+  HYBRID
+  OFFICE
+}
+
+model User {
+  id               String            @id @default(cuid())
+  email            String            @unique
+  passwordHash     String
+  role             Role              @default(CANDIDATE)
+  organization     String?
+  createdAt        DateTime          @default(now())
+  jobs             Job[]
+  applications     Application[]
+  candidateProfile CandidateProfile?
+  savedJobs        SavedJob[]
+  jobAuditLogs     JobAuditLog[]
+}
+
+model CandidateProfile {
+  id                  String   @id @default(cuid())
+  userId              String   @unique
+  user                User     @relation(fields: [userId], references: [id])
+  fullName            String
+  phone               String
+  yearsOfExperience   Float
+  location            String
+  currentCtc          String
+  expectedCtc         String
+  noticePeriod        String
+  resumeUrl           String?
+  resumeFilePath      String?
+  skills              String[]
+  preferredLocation   String?
+  openToWorkLocations String[]
+  updatedAt           DateTime @updatedAt
+
+  @@index([skills], type: Gin)
+}
+
+model Job {
+  id                    String        @id @default(cuid())
+  title                 String
+  description           String
+  department            Department
+  organization          String
+  minExperienceRequired Float         @default(0)
+  workplaceType         WorkplaceType @default(OFFICE)
+  locations             String[]
+  status                JobStatus     @default(OPEN)
+  createdAt             DateTime      @default(now())
+  postedBy              User          @relation(fields: [postedById], references: [id])
+  postedById            String
+  applications          Application[]
+  savedBy               SavedJob[]
+  auditLogs             JobAuditLog[]
+}
+
+model Application {
+  id                String            @id @default(cuid())
+  job               Job               @relation(fields: [jobId], references: [id])
+  jobId             String
+  candidate         User              @relation(fields: [candidateId], references: [id])
+  candidateId       String
+  fullName          String
+  phone             String?
+  yearsOfExperience Float
+  location          String
+  currentCtc        String
+  expectedCtc       String
+  noticePeriod      String
+  resumeUrl         String?
+  resumeFilePath    String?
+  isBookmarked      Boolean           @default(false)
+  skills            String[]
+  openToRelocate    Boolean           @default(false)
+  status            ApplicationStatus @default(APPLIED)
+  createdAt         DateTime          @default(now())
+
+  @@unique([jobId, candidateId])
+  @@index([skills], type: Gin)
+}
+
+model SavedJob {
+  id        String   @id @default(uuid())
+  userId    String
+  jobId     String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, jobId])
+}
+
+model JobAuditLog {
+  id           String   @id @default(uuid())
+  jobId        String
+  job          Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  editedById   String
+  editedBy     User     @relation(fields: [editedById], references: [id])
+  editedFields Json
+  createdAt    DateTime @default(now())
+}
+
+model EmailLog {
+  id          String   @id @default(uuid())
+  jobId       String
+  statusGroup String
+  subject     String
+  body        String
+  sentToCount Int
+  createdAt   DateTime @default(now())
+}
